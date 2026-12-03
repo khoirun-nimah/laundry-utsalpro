@@ -28,7 +28,7 @@ Modul ini tidak mengambil alih `LaundryManager`, menu, pencarian, array transaks
 ## Struktur
 
 - `layanan_laundry.hpp`: parent class, dua child class, validasi, dan perhitungan.
-- `uji_layanan.cpp`: 24 pemeriksaan class yang dapat dijalankan mandiri.
+- `uji_layanan.cpp`: 30 pemeriksaan class yang dapat dijalankan mandiri.
 - `hasil_uji_class.md`: catatan hasil pemeriksaan yang sudah dijalankan.
 
 ## Build dan Jalankan Tes

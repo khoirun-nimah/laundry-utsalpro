@@ -154,6 +154,17 @@ int main() {
         std::cout << "[LULUS] Perubahan status valid\n";
     }
     {
+        const std::string statusValid[] = {
+            "Menunggu", "Diproses", "Selesai", "Diambil"
+        };
+        for (std::size_t i = 0; i < sizeof(statusValid) / sizeof(statusValid[0]); ++i) {
+            LaundryReguler pesanan("R030", "Status", 2.0, false, false,
+                                   statusValid[i]);
+            assert(pesanan.getStatusPesanan() == statusValid[i]);
+        }
+        std::cout << "[LULUS] Constructor menerima seluruh empat status yang valid\n";
+    }
+    {
         LaundryReguler pesanan("R023", "Sinta", 4.2, true, true, "Diproses");
         std::ostringstream rincian;
         pesanan.tampilkanRincian(rincian);
