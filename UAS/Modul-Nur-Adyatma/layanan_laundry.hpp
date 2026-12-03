@@ -9,6 +9,11 @@
 
 class LayananLaundry {
 protected:
+    static constexpr int DISKON_ANGGOTA = 5;
+    static constexpr int DISKON_NONANGGOTA = 3;
+    static constexpr int BATAS_DISKON_ANGGOTA = 5;
+    static constexpr int BATAS_DISKON_NONANGGOTA = 10;
+
     std::string nomorPesanan;
     std::string namaPelanggan;
     double beratInput;
@@ -16,6 +21,7 @@ protected:
     bool statusAnggota;
     bool layananAntar;
     std::string statusPesanan;
+    int persenDiskon;
     int nominalDiskon;
     int biayaAntar;
     int totalPembayaran;
@@ -41,10 +47,10 @@ protected:
     }
 
     int hitungPersenDiskon() const {
-        if (statusAnggota && beratTagihan >= 5)
-            return 5;
-        if (!statusAnggota && beratTagihan >= 10)
-            return 3;
+        if (statusAnggota && beratTagihan >= BATAS_DISKON_ANGGOTA)
+            return DISKON_ANGGOTA;
+        if (!statusAnggota && beratTagihan >= BATAS_DISKON_NONANGGOTA)
+            return DISKON_NONANGGOTA;
         return 0;
     }
 
@@ -52,14 +58,16 @@ public:
     static constexpr int BERAT_MINIMUM = 2;
     static constexpr int BERAT_MAKSIMUM = 100;
     static constexpr int BIAYA_ANTAR = 8000;
+    static constexpr int TARIF_REGULER = 7000;
+    static constexpr int TARIF_EXPRESS = 11000;
 
     LayananLaundry(const std::string& nomor, const std::string& nama,
                    double berat, bool anggota, bool antar,
                    const std::string& status)
         : nomorPesanan(nomor), namaPelanggan(nama), beratInput(berat),
           beratTagihan(0), statusAnggota(anggota), layananAntar(antar),
-          statusPesanan(status), nominalDiskon(0), biayaAntar(0),
-          totalPembayaran(0) {
+          statusPesanan(status), persenDiskon(0), nominalDiskon(0),
+          biayaAntar(0), totalPembayaran(0) {
         validasiIdentitas(nomorPesanan, namaPelanggan);
         validasiBerat(beratInput);
         validasiStatus(statusPesanan);
@@ -78,6 +86,7 @@ public:
     bool isAnggota() const { return statusAnggota; }
     bool isLayananAntar() const { return layananAntar; }
     std::string getStatusPesanan() const { return statusPesanan; }
+    int getPersenDiskon() const { return persenDiskon; }
     int getNominalDiskon() const { return nominalDiskon; }
     int getBiayaAntar() const { return biayaAntar; }
     int getTotalPembayaran() const { return totalPembayaran; }
@@ -111,7 +120,8 @@ public:
 
     virtual void hitungTagihan() {
         const int biayaLayanan = hitungBiayaLayanan();
-        nominalDiskon = biayaLayanan * hitungPersenDiskon() / 100;
+        persenDiskon = hitungPersenDiskon();
+        nominalDiskon = biayaLayanan * persenDiskon / 100;
         biayaAntar = layananAntar ? BIAYA_ANTAR : 0;
         totalPembayaran = biayaLayanan - nominalDiskon + biayaAntar;
     }
@@ -125,7 +135,8 @@ public:
         out << "Berat input        : " << beratInput << " kg\n";
         out << "Berat tagihan      : " << beratTagihan << " kg\n";
         out << "Biaya layanan      : Rp" << hitungBiayaLayanan() << '\n';
-        out << "Diskon             : Rp" << nominalDiskon << '\n';
+        out << "Diskon             : Rp" << nominalDiskon
+            << " (" << persenDiskon << "%)\n";
         out << "Biaya antar        : Rp" << biayaAntar << '\n';
         out << "TOTAL BAYAR        : Rp" << totalPembayaran << '\n';
         out << "Status pesanan     : " << statusPesanan << '\n';
@@ -142,7 +153,7 @@ public:
     }
 
     std::string getJenisLayanan() const override { return "Reguler"; }
-    int getTarifPerKg() const override { return 7000; }
+    int getTarifPerKg() const override { return TARIF_REGULER; }
 };
 
 class LaundryExpress : public LayananLaundry {
@@ -155,7 +166,7 @@ public:
     }
 
     std::string getJenisLayanan() const override { return "Express"; }
-    int getTarifPerKg() const override { return 11000; }
+    int getTarifPerKg() const override { return TARIF_EXPRESS; }
 };
 
 #endif
