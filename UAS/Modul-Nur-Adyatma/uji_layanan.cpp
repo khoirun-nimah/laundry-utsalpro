@@ -159,6 +159,7 @@ int main() {
         pesanan.tampilkanRincian(rincian);
         const std::string hasil = rincian.str();
 
+        assert(hasil.find("Nomor pesanan      : R023") != std::string::npos);
         assert(hasil.find("Sinta (Anggota)") != std::string::npos);
         assert(hasil.find("Reguler @ Rp7000/kg") != std::string::npos);
         assert(hasil.find("Berat input        : 4.2 kg") != std::string::npos);

@@ -127,6 +127,7 @@ public:
     }
 
     virtual void tampilkanRincian(std::ostream& out = std::cout) const {
+        out << "Nomor pesanan      : " << nomorPesanan << '\n';
         out << "Pelanggan          : " << namaPelanggan
             << (statusAnggota ? " (Anggota)\n" : " (Nonanggota)\n");
         out << "Layanan            : " << getJenisLayanan()
