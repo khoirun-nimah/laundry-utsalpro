@@ -34,8 +34,8 @@ Modul ini tidak mengambil alih `LaundryManager`, menu, pencarian, array transaks
 ## Build dan Jalankan Tes
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic uji_layanan.cpp -o uji_layanan
-./uji_layanan
+make test
+make clean
 ```
 
 Nilai ambang dan tarif mengikuti ketentuan proyek UTS Studi Kasus 02. Jika dokumen UAS menetapkan nilai berbeda, perubahan harus dicatat sebagai keputusan desain dan diuji kembali.
