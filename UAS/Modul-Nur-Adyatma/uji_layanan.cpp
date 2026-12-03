@@ -108,6 +108,21 @@ int main() {
         std::cout << "[LULUS] Batas nonanggota diuji sebelum dan sesudah pembulatan\n";
     }
     {
+        LaundryReguler reguler("R021", "Bima", 5.0, true, false);
+        LaundryExpress express("E006", "Bima", 5.0, true, false);
+        LayananLaundry* daftar[] = {&reguler, &express};
+
+        assert(daftar[0]->getJenisLayanan() == "Reguler");
+        assert(daftar[0]->getTarifPerKg() == LayananLaundry::TARIF_REGULER);
+        assert(daftar[0]->getTotalPembayaran() == 33250);
+        assert(daftar[1]->getJenisLayanan() == "Express");
+        assert(daftar[1]->getTarifPerKg() == LayananLaundry::TARIF_EXPRESS);
+        assert(daftar[1]->getTotalPembayaran() == 52250);
+        daftar[1]->ubahBerat(6.0);
+        assert(daftar[1]->getTotalPembayaran() == 62700);
+        std::cout << "[LULUS] Tarif dan hitung ulang melalui pointer parent\n";
+    }
+    {
         LaundryReguler pesanan("R009", "Sari", 4.0, true, false);
         pesanan.ubahBerat(5.2);
         assert(pesanan.getBeratTagihan() == 6);
