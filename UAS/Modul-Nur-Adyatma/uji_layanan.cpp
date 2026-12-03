@@ -130,6 +130,19 @@ int main() {
         std::cout << "[LULUS] Ubah berat menghitung ulang tagihan\n";
     }
     {
+        LaundryReguler pesanan("R022", "Nadia", 5.2, true, true);
+        assert(pesanan.getPersenDiskon() == 5);
+        pesanan.ubahBerat(3.2);
+        assert(pesanan.getBeratTagihan() == 4);
+        assert(pesanan.getPersenDiskon() == 0);
+        assert(pesanan.getNominalDiskon() == 0);
+        assert(pesanan.getTotalPembayaran() == 36000);
+        const int totalSebelumStatus = pesanan.getTotalPembayaran();
+        pesanan.ubahStatus("Diproses");
+        assert(pesanan.getTotalPembayaran() == totalSebelumStatus);
+        std::cout << "[LULUS] Berat turun melewati ambang dan tagihan diperbarui\n";
+    }
+    {
         LaundryReguler pesanan("R010", "Bela", 2.0, false, false);
         pesanan.ubahStatus("Selesai");
         assert(pesanan.getStatusPesanan() == "Selesai");
@@ -164,6 +177,8 @@ int main() {
                      "Perubahan status tidak valid ditolak");
         assert(pesanan.getBeratInput() == 2.0);
         assert(pesanan.getStatusPesanan() == "Menunggu");
+        assert(pesanan.getNominalDiskon() == 0);
+        assert(pesanan.getTotalPembayaran() == 14000);
         std::cout << "[LULUS] Data tetap konsisten setelah setter gagal\n";
     }
 
