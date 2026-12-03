@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -147,6 +148,22 @@ int main() {
         pesanan.ubahStatus("Selesai");
         assert(pesanan.getStatusPesanan() == "Selesai");
         std::cout << "[LULUS] Perubahan status valid\n";
+    }
+    {
+        LaundryReguler pesanan("R023", "Sinta", 4.2, true, true, "Diproses");
+        std::ostringstream rincian;
+        pesanan.tampilkanRincian(rincian);
+        const std::string hasil = rincian.str();
+
+        assert(hasil.find("Sinta (Anggota)") != std::string::npos);
+        assert(hasil.find("Reguler @ Rp7000/kg") != std::string::npos);
+        assert(hasil.find("Berat input        : 4.2 kg") != std::string::npos);
+        assert(hasil.find("Berat tagihan      : 5 kg") != std::string::npos);
+        assert(hasil.find("Diskon             : Rp1750 (5%)") != std::string::npos);
+        assert(hasil.find("Biaya antar        : Rp8000") != std::string::npos);
+        assert(hasil.find("TOTAL BAYAR        : Rp41250") != std::string::npos);
+        assert(hasil.find("Status pesanan     : Diproses") != std::string::npos);
+        std::cout << "[LULUS] Rincian tagihan memuat seluruh komponen dan format\n";
     }
     harusMenolak([] { LaundryReguler p("R011", " ", 2, false, false); },
                  "Nama hanya spasi ditolak");
