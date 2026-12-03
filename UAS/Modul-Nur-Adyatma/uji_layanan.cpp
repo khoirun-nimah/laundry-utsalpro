@@ -90,6 +90,24 @@ int main() {
         std::cout << "[LULUS] Nonanggota Express tepat ambang 10 kg\n";
     }
     {
+        LaundryReguler tepatDiBawah("R019", "Dara", 4.0, true, false);
+        LaundryReguler tepatDiAmbang("R020", "Dara", 4.01, true, false);
+        assert(tepatDiBawah.getBeratTagihan() == 4);
+        assert(tepatDiBawah.getPersenDiskon() == 0);
+        assert(tepatDiAmbang.getBeratTagihan() == 5);
+        assert(tepatDiAmbang.getPersenDiskon() == 5);
+        std::cout << "[LULUS] Batas anggota diuji sebelum dan sesudah pembulatan\n";
+    }
+    {
+        LaundryExpress tepatDiBawah("E004", "Dara", 9.0, false, false);
+        LaundryExpress tepatDiAmbang("E005", "Dara", 9.01, false, false);
+        assert(tepatDiBawah.getBeratTagihan() == 9);
+        assert(tepatDiBawah.getPersenDiskon() == 0);
+        assert(tepatDiAmbang.getBeratTagihan() == 10);
+        assert(tepatDiAmbang.getPersenDiskon() == 3);
+        std::cout << "[LULUS] Batas nonanggota diuji sebelum dan sesudah pembulatan\n";
+    }
+    {
         LaundryReguler pesanan("R009", "Sari", 4.0, true, false);
         pesanan.ubahBerat(5.2);
         assert(pesanan.getBeratTagihan() == 6);
