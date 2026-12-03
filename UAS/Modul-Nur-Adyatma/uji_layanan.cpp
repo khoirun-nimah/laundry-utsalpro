@@ -8,6 +8,10 @@
 #include <stdexcept>
 #include <string>
 
+#ifdef NDEBUG
+#error "Jangan definisikan NDEBUG: pengujian ini menggunakan assert."
+#endif
+
 template <typename Callable>
 void harusMenolak(Callable aksi, const std::string& namaUji) {
     bool ditolak = false;
