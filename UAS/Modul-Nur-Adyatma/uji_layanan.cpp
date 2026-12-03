@@ -1,0 +1,132 @@
+#include "layanan_laundry.hpp"
+
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string>
+
+template <typename Callable>
+void harusMenolak(Callable aksi, const std::string& namaUji) {
+    bool ditolak = false;
+    try {
+        aksi();
+    } catch (const std::invalid_argument&) {
+        ditolak = true;
+    }
+    assert(ditolak && "Input tidak valid harus menghasilkan invalid_argument.");
+    std::cout << "[LULUS] " << namaUji << '\n';
+}
+
+int main() {
+    {
+        LaundryReguler pesanan("R001", "Sari", 4.2, true, false);
+        assert(pesanan.getBeratTagihan() == 5);
+        assert(pesanan.getTotalPembayaran() == 33250);
+        std::cout << "[LULUS] Reguler 4,2 kg anggota: pembulatan, diskon, total\n";
+    }
+    {
+        LaundryExpress pesanan("E001", "Budi", 6.0, true, true);
+        assert(pesanan.getBeratTagihan() == 6);
+        assert(pesanan.getNominalDiskon() == 3300);
+        assert(pesanan.getBiayaAntar() == 8000);
+        assert(pesanan.getTotalPembayaran() == 70700);
+        std::cout << "[LULUS] Express 6 kg anggota antar: tarif, diskon, total\n";
+    }
+    {
+        LaundryReguler pesanan("R002", "Tari", 5.0, true, false);
+        assert(pesanan.getNominalDiskon() == 1750);
+        std::cout << "[LULUS] Anggota tepat pada ambang 5 kg\n";
+    }
+    {
+        LaundryReguler pesanan("R003", "Dina", 9.1, false, false);
+        assert(pesanan.getBeratTagihan() == 10);
+        assert(pesanan.getNominalDiskon() == 2100);
+        std::cout << "[LULUS] Nonanggota 9,1 kg dibulatkan ke ambang 10 kg\n";
+    }
+    {
+        LaundryReguler pesanan("R004", "Ari", 4.0, true, false);
+        assert(pesanan.getNominalDiskon() == 0);
+        std::cout << "[LULUS] Anggota di bawah ambang diskon\n";
+    }
+    {
+        LaundryReguler pesanan("R005", "Eka", 9.0, false, false);
+        assert(pesanan.getNominalDiskon() == 0);
+        std::cout << "[LULUS] Nonanggota di bawah ambang diskon\n";
+    }
+    {
+        LaundryReguler pesanan("R006", "Lia", 0.5, false, false);
+        assert(pesanan.getBeratTagihan() == 2);
+        std::cout << "[LULUS] Berat di bawah minimum ditagih 2 kg\n";
+    }
+    {
+        LaundryReguler pesanan("R007", "Rian", 5.0, false, false);
+        assert(pesanan.getBeratTagihan() == 5);
+        std::cout << "[LULUS] Berat bulat tidak dinaikkan lagi\n";
+    }
+    {
+        LaundryExpress pesanan("E002", "Mira", 100.0, false, false);
+        assert(pesanan.getBeratTagihan() == 100);
+        assert(pesanan.getTotalPembayaran() == 1067000);
+        std::cout << "[LULUS] Berat maksimum 100 kg diterima\n";
+    }
+    {
+        LaundryReguler pesanan("R008", "Nia", 4.0, false, true);
+        assert(pesanan.getBiayaAntar() == 8000);
+        assert(pesanan.getNominalDiskon() == 0);
+        std::cout << "[LULUS] Biaya antar tidak didiskon\n";
+    }
+    {
+        LaundryExpress pesanan("E003", "Wawan", 10.0, false, false);
+        assert(pesanan.getNominalDiskon() == 3300);
+        std::cout << "[LULUS] Nonanggota Express tepat ambang 10 kg\n";
+    }
+    {
+        LaundryReguler pesanan("R009", "Sari", 4.0, true, false);
+        pesanan.ubahBerat(5.2);
+        assert(pesanan.getBeratTagihan() == 6);
+        assert(pesanan.getTotalPembayaran() == 39900);
+        std::cout << "[LULUS] Ubah berat menghitung ulang tagihan\n";
+    }
+    {
+        LaundryReguler pesanan("R010", "Bela", 2.0, false, false);
+        pesanan.ubahStatus("Selesai");
+        assert(pesanan.getStatusPesanan() == "Selesai");
+        std::cout << "[LULUS] Perubahan status valid\n";
+    }
+    harusMenolak([] { LaundryReguler p("R011", " ", 2, false, false); },
+                 "Nama hanya spasi ditolak");
+    harusMenolak([] { LaundryReguler p(" ", "Nama", 2, false, false); },
+                 "Nomor pesanan kosong ditolak");
+    harusMenolak([] { LaundryReguler p("R012", "Nama", 0, false, false); },
+                 "Berat nol ditolak");
+    harusMenolak([] { LaundryReguler p("R013", "Nama", -1, false, false); },
+                 "Berat negatif ditolak");
+    harusMenolak([] { LaundryReguler p("R014", "Nama", 100.1, false, false); },
+                 "Berat lebih dari 100 kg ditolak");
+    harusMenolak([] {
+        LaundryReguler p("R015", "Nama", std::numeric_limits<double>::infinity(),
+                         false, false);
+    }, "Berat tak hingga ditolak");
+    harusMenolak([] {
+        LaundryReguler p("R016", "Nama", std::numeric_limits<double>::quiet_NaN(),
+                         false, false);
+    }, "Berat NaN ditolak");
+    harusMenolak([] {
+        LaundryReguler p("R017", "Nama", 2, false, false, "TidakValid");
+    }, "Status constructor tidak valid ditolak");
+    {
+        LaundryReguler pesanan("R018", "Nina", 2.0, false, false);
+        harusMenolak([&pesanan] { pesanan.ubahBerat(0.0); },
+                     "Perubahan berat tidak valid ditolak");
+        harusMenolak([&pesanan] { pesanan.ubahStatus("TidakValid"); },
+                     "Perubahan status tidak valid ditolak");
+        assert(pesanan.getBeratInput() == 2.0);
+        assert(pesanan.getStatusPesanan() == "Menunggu");
+        std::cout << "[LULUS] Data tetap konsisten setelah setter gagal\n";
+    }
+
+    std::cout << "Semua pengujian class berhasil.\n";
+    return 0;
+}
